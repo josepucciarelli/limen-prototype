@@ -54,14 +54,56 @@ const ServicePage = () => {
   const others = services.filter((s) => s.slug !== service.slug);
   const url = `https://limenagencia.com/servicios/${service.slug}`;
 
+  // Datos estructurados: el servicio, sus preguntas frecuentes y la ruta de navegación.
+  // Ayudan a Google y a los buscadores con IA a entender y citar la página.
+  const structuredData = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'Service',
+        '@id': `${url}#servicio`,
+        name: service.title,
+        serviceType: service.title,
+        description: `${service.headline} ${service.ideal}`,
+        url,
+        provider: { '@id': 'https://limenagencia.com/#organizacion' },
+        areaServed: { '@type': 'Country', name: 'Paraguay' },
+        hasOfferCatalog: {
+          '@type': 'OfferCatalog',
+          name: `Qué incluye ${service.title}`,
+          itemListElement: service.includes.map((item) => ({
+            '@type': 'Offer',
+            itemOffered: { '@type': 'Service', name: item.t, description: item.d },
+          })),
+        },
+      },
+      {
+        '@type': 'FAQPage',
+        '@id': `${url}#preguntas`,
+        mainEntity: service.faqs.map((f) => ({
+          '@type': 'Question',
+          name: f.q,
+          acceptedAnswer: { '@type': 'Answer', text: f.a },
+        })),
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Inicio', item: 'https://limenagencia.com/' },
+          { '@type': 'ListItem', position: 2, name: 'Servicios', item: 'https://limenagencia.com/#servicios' },
+          { '@type': 'ListItem', position: 3, name: service.title, item: url },
+        ],
+      },
+    ],
+  };
+
   return (
     <>
       <Helmet>
         <link rel="canonical" href={url} />
         <title>{`${service.title} | LIMEN`}</title>
         <meta name="description" content={`${service.headline} ${service.ideal}`} />
-        <meta property="og:url" content={url} />
-        <meta property="og:title" content={`${service.title} | LIMEN`} />
+        <script type="application/ld+json">{JSON.stringify(structuredData)}</script>
       </Helmet>
 
       {/* Hero */}

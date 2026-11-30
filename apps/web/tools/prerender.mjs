@@ -49,7 +49,13 @@ try {
   for (const [route, fileName] of routes) {
     const page = await browser.newPage();
     // No hace falta descargar imágenes externas para generar el HTML
-    await page.route('**/*', r => (['image', 'media'].includes(r.request().resourceType()) ? r.abort() : r.continue()));
+    // Tampoco se carga nada externo (ej. Google Tag Manager): así el HTML generado no incluye
+    // scripts que inyecta GTM y no se registran visitas falsas durante el build.
+    await page.route('**/*', r => {
+      const req = r.request();
+      if (['image', 'media'].includes(req.resourceType()) || !req.url().startsWith(base)) return r.abort();
+      return r.continue();
+    });
     // Guarda el HTML del primer render de React (antes de que arranquen las animaciones),
     // así el HTML estático coincide con lo que React dibuja al cargar y no hay parpadeo.
     await page.addInitScript(() => {
@@ -65,9 +71,31 @@ try {
     await page.waitForFunction(() => window.__firstRender && document.querySelector('[data-react-helmet]'));
     const html = await page.evaluate(() => {
       document.getElementById('root').innerHTML = window.__firstRender;
-      // Evita meta description duplicada: queda la específica de cada página
-      if (document.querySelector('meta[name="description"][data-react-helmet]')) {
-        document.querySelectorAll('meta[name="description"]:not([data-react-helmet])').forEach(m => m.remove());
+      document.querySelectorAll('script[src*="googletagmanager.com"]').forEach((s) => s.remove());
+      // Evita meta tags duplicadas: si la página define una con Helmet, se borra la genérica de index.html
+      document.querySelectorAll('meta[data-react-helmet]').forEach((m) => {
+        const attr = m.hasAttribute('property') ? 'property' : 'name';
+        const key = m.getAttribute(attr);
+        if (!key) return;
+        document.querySelectorAll(`meta[${attr}="${key}"]:not([data-react-helmet])`).forEach((d) => d.remove());
+      });
+      // Vista previa al compartir (WhatsApp, Facebook, LinkedIn): cada página usa su URL, título y descripción
+      const setMeta = (attr, key, value) => {
+        if (!value) return;
+        let m = document.querySelector(`meta[${attr}="${key}"]`);
+        if (!m) { m = document.createElement('meta'); m.setAttribute(attr, key); document.head.appendChild(m); }
+        m.setAttribute('content', value);
+      };
+      const canonical = document.querySelector('link[rel="canonical"]')?.getAttribute('href');
+      const isHome = canonical === 'https://limenagencia.com/';
+      if (canonical && !isHome) {
+        const title = document.title;
+        const description = document.querySelector('meta[name="description"]')?.getAttribute('content');
+        setMeta('property', 'og:url', canonical);
+        setMeta('property', 'og:title', title);
+        setMeta('property', 'og:description', description);
+        setMeta('name', 'twitter:title', title);
+        setMeta('name', 'twitter:description', description);
       }
       return '<!doctype html>\n' + document.documentElement.outerHTML;
     });

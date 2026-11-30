@@ -2,6 +2,17 @@
 <html lang="es">
   <head>
     <meta charset="UTF-8" />
+    <!-- Google Tag Manager (solo en el dominio oficial, no en los dominios de prueba) -->
+    <script>
+      if (/(^|\.)limenagencia\.com$/.test(location.hostname)) {
+        (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+        new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+        j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+        'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+        })(window,document,'script','dataLayer','GTM-WLCH237Z');
+      }
+    </script>
+    <!-- End Google Tag Manager -->
     <link rel="icon" href="/favicon.ico" sizes="any">
     <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png">
     <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png">
@@ -32,26 +43,120 @@
 
     <!-- Datos estructurados para Google -->
     <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "ProfessionalService",
-      "name": "LIMEN",
-      "url": "https://limenagencia.com/",
-      "logo": "https://limenagencia.com/images/logo-limen.png",
-      "image": "https://limenagencia.com/og-image.jpg",
-      "description": "Sistema estratégico que integra dirección, implementación y escalabilidad para marcas en expansión: estrategia de marca, marketing digital, producción de contenido, paid media y desarrollo web.",
-      "email": "hola.limen@gmail.com",
-      "telephone": "+595994754526",
-      "address": { "@type": "PostalAddress", "addressLocality": "Asunción", "addressCountry": "PY" },
-      "areaServed": "PY",
-      "sameAs": [
-        "https://www.instagram.com/limen.mkt/",
-        "https://www.facebook.com/share/1CdYEFawbX/"
-      ]
-    }
+{
+  "@context": "https://schema.org",
+  "@type": "ProfessionalService",
+  "@id": "https://limenagencia.com/#organizacion",
+  "name": "LIMEN",
+  "alternateName": "LIMEN Agencia",
+  "url": "https://limenagencia.com/",
+  "logo": "https://limenagencia.com/images/logo-limen.png",
+  "image": "https://limenagencia.com/og-image.jpg",
+  "description": "Agencia de marketing y sistema estratégico en Asunción, Paraguay, que integra dirección, implementación y escalabilidad para marcas en expansión: estrategia de marca, marketing digital, producción de contenido, paid media, influencers, experiencias de marca y desarrollo web.",
+  "email": "hola.limen@gmail.com",
+  "telephone": "+595994754526",
+  "address": {
+    "@type": "PostalAddress",
+    "addressLocality": "Asunción",
+    "addressCountry": "PY"
+  },
+  "areaServed": {
+    "@type": "Country",
+    "name": "Paraguay"
+  },
+  "knowsAbout": [
+    "Estrategia de marca",
+    "Marketing digital",
+    "Redes sociales",
+    "Producción de contenido",
+    "Publicidad digital",
+    "Meta Ads",
+    "Google Ads",
+    "Marketing de influencers",
+    "Desarrollo web",
+    "E-commerce"
+  ],
+  "hasOfferCatalog": {
+    "@type": "OfferCatalog",
+    "name": "Servicios de LIMEN",
+    "itemListElement": [
+      {
+        "@type": "Offer",
+        "itemOffered": {
+          "@type": "Service",
+          "name": "Brand Strategy",
+          "description": "Posicionamiento, narrativa y dirección para cada acción.",
+          "url": "https://limenagencia.com/servicios/brand-strategy"
+        }
+      },
+      {
+        "@type": "Offer",
+        "itemOffered": {
+          "@type": "Service",
+          "name": "Digital Marketing",
+          "description": "Contenidos y social media alineados al crecimiento.",
+          "url": "https://limenagencia.com/servicios/digital-marketing"
+        }
+      },
+      {
+        "@type": "Offer",
+        "itemOffered": {
+          "@type": "Service",
+          "name": "Content Production",
+          "description": "Foto y video que fortalecen tu identidad.",
+          "url": "https://limenagencia.com/servicios/content-production"
+        }
+      },
+      {
+        "@type": "Offer",
+        "itemOffered": {
+          "@type": "Service",
+          "name": "Paid Media",
+          "description": "Inversión publicitaria que capta y convierte.",
+          "url": "https://limenagencia.com/servicios/paid-media"
+        }
+      },
+      {
+        "@type": "Offer",
+        "itemOffered": {
+          "@type": "Service",
+          "name": "Influencer & UGC",
+          "description": "Voces alineadas que amplifican tu marca.",
+          "url": "https://limenagencia.com/servicios/influencer-ugc"
+        }
+      },
+      {
+        "@type": "Offer",
+        "itemOffered": {
+          "@type": "Service",
+          "name": "Brand Experiences",
+          "description": "Eventos, activaciones y merch fuera de lo digital.",
+          "url": "https://limenagencia.com/servicios/brand-experiences"
+        }
+      },
+      {
+        "@type": "Offer",
+        "itemOffered": {
+          "@type": "Service",
+          "name": "Web & E-commerce",
+          "description": "Sitios, landings y tiendas orientadas a conversión.",
+          "url": "https://limenagencia.com/servicios/web-ecommerce"
+        }
+      }
+    ]
+  },
+  "sameAs": [
+    "https://www.instagram.com/limen.mkt/",
+    "https://www.facebook.com/share/1CdYEFawbX/"
+  ]
+}
     </script>
   </head>
   <body>
+    <!-- Google Tag Manager (noscript) -->
+    <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-WLCH237Z"
+    height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+    <!-- End Google Tag Manager (noscript) -->
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
