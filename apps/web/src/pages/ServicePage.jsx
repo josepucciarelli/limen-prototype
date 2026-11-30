@@ -1,58 +1,31 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Helmet } from 'react-helmet';
 import { Link, useParams } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowRight, Check, MessageCircle, Plus } from 'lucide-react';
 import { services, getServiceBySlug } from '@/data/services';
 import { serviceWhatsappLink, trackWhatsappClick } from '@/lib/whatsapp';
-import SectionAnimator from '@/components/SectionAnimator';
+import ReachClosing from '@/components/reach/ReachClosing';
+import { REACH_CSS, Roll, Glitch, pixelArt, clamp } from '@/components/reach/ReachUI';
 import NotFound from '@/pages/NotFound';
 
-const Eyebrow = ({ children }) => (
-  <p className="text-xs md:text-sm tracking-[0.2em] text-accent-lime uppercase mb-4">{children}</p>
-);
-
-const FaqItem = ({ item, open, onToggle }) => (
-  <div className="border-b border-white/10">
-    <button
-      type="button"
-      onClick={onToggle}
-      aria-expanded={open}
-      className="w-full flex justify-between items-center gap-6 py-6 text-left text-lg md:text-xl text-white"
-    >
-      <span>{item.q}</span>
-      <motion.span animate={{ rotate: open ? 45 : 0 }} transition={{ duration: 0.25 }} className="shrink-0">
-        <Plus className="w-6 h-6 text-accent-lime" />
-      </motion.span>
-    </button>
-    <AnimatePresence initial={false}>
-      {open && (
-        <motion.div
-          initial={{ height: 0, opacity: 0 }}
-          animate={{ height: 'auto', opacity: 1 }}
-          exit={{ height: 0, opacity: 0 }}
-          transition={{ duration: 0.3 }}
-          className="overflow-hidden"
-        >
-          <p className="pb-6 pr-10 text-base md:text-lg text-gray-400 max-w-2xl">{item.a}</p>
-        </motion.div>
-      )}
-    </AnimatePresence>
-  </div>
-);
+const ext = { target: '_blank', rel: 'noopener noreferrer' };
 
 const ServicePage = () => {
   const { slug } = useParams();
   const service = getServiceBySlug(slug);
-  const [openFaq, setOpenFaq] = useState(0);
-
   if (!service) return <NotFound />;
+  return <ServiceView key={service.slug} service={service} />;
+};
 
-  const number = String(services.indexOf(service) + 1).padStart(2, '0');
+const ServiceView = ({ service }) => {
+  const rootRef = React.useRef(null);
+  const [openFaq, setOpenFaq] = React.useState(0);
+  const index = services.indexOf(service);
+  const number = String(index + 1).padStart(2, '0');
   const waHref = serviceWhatsappLink(service.title);
-  const onWhatsapp = () => trackWhatsappClick(`servicio_${service.slug}`);
+  const onWhatsapp = (where) => () => trackWhatsappClick(`servicio_${service.slug}${where ? '_' + where : ''}`);
   const others = services.filter((s) => s.slug !== service.slug);
   const url = `https://limenagencia.com/servicios/${service.slug}`;
+  const art = React.useMemo(() => service.includes.map((_, i) => pixelArt(900 + index * 50 + i * 7, 72, 40, 0.08)), [index, service]);
 
   // Datos estructurados: el servicio, sus preguntas frecuentes y la ruta de navegación.
   // Ayudan a Google y a los buscadores con IA a entender y citar la página.
@@ -97,6 +70,72 @@ const ServicePage = () => {
     ],
   };
 
+  // Scroll: nav que pasa a "pastilla", problemas que se encienden uno por uno y tarjeta de cierre que crece.
+  React.useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return undefined;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const nav = root.querySelector('.cr-nav');
+    const hero = root.querySelector('.cr-hero');
+    const heroCopy = root.querySelector('.sp-hero-copy');
+    const probs = root.querySelector('.sp-probs');
+    const lines = Array.from(root.querySelectorAll('.sp-prob'));
+    const cta = root.querySelector('.cr-cta');
+    const ctaImg = root.querySelector('.cr-cta-img');
+    const ctaText = root.querySelector('.cr-cta-text');
+    let raf = 0;
+    const tick = () => {
+      raf = 0;
+      const vh = window.innerHeight;
+      const top = root.getBoundingClientRect().top;
+      if (nav && hero) {
+        const pill = -top > hero.offsetHeight * 0.6;
+        nav.classList.toggle('cr-pill', pill);
+        nav.style.marginTop = pill ? '0px' : Math.min(0, top) + 'px';
+      }
+      if (heroCopy && hero && !reduced) {
+        const s = clamp(-top / hero.offsetHeight);
+        heroCopy.style.transform = 'translateY(' + s * 70 + 'px)';
+        heroCopy.style.opacity = String(1 - s * 1.2);
+      }
+      if (probs) {
+        const r = probs.getBoundingClientRect();
+        const p = reduced ? 1 : clamp((vh * 0.3 - r.top) / (r.height - vh * 0.8));
+        lines.forEach((l, i) => {
+          const lit = clamp(p * (lines.length + 0.6) - i);
+          l.style.opacity = String(0.16 + 0.84 * lit);
+          l.style.transform = 'translateX(' + (1 - lit) * 24 + 'px)';
+          l.classList.toggle('sp-on', lit > 0.6);
+        });
+      }
+      if (cta && ctaText) {
+        const r = cta.getBoundingClientRect();
+        const p = reduced ? 1 : 1 - Math.pow(1 - clamp((vh - r.top) / (vh * 0.85)), 3);
+        cta.style.transform = 'scale(' + (0.9 + 0.1 * p) + ')';
+        cta.style.borderRadius = 40 - 24 * p + 'px';
+        if (ctaImg) ctaImg.style.transform = 'scale(' + (1.18 - 0.18 * p) + ')';
+        ctaText.style.filter = 'blur(' + 14 * (1 - clamp((p - 0.35) / 0.65)) + 'px)';
+        ctaText.style.opacity = String(clamp((p - 0.3) / 0.6));
+      }
+    };
+    const on = () => {
+      if (!raf) raf = requestAnimationFrame(tick);
+    };
+    tick();
+    window.addEventListener('scroll', on, { passive: true });
+    window.addEventListener('resize', on);
+    return () => {
+      window.removeEventListener('scroll', on);
+      window.removeEventListener('resize', on);
+      cancelAnimationFrame(raf);
+    };
+  }, []);
+
+  const toIncluye = (e) => {
+    e.preventDefault();
+    document.getElementById('incluye')?.scrollIntoView({ behavior: 'smooth' });
+  };
+
   return (
     <>
       <Helmet>
@@ -106,160 +145,173 @@ const ServicePage = () => {
         <script type="application/ld+json">{JSON.stringify(structuredData)}</script>
       </Helmet>
 
-      {/* Hero */}
-      <section className="pt-36 md:pt-44 pb-20 md:pb-28">
-        <div className="container mx-auto px-6">
-          <nav aria-label="Ruta" className="text-sm text-gray-500 mb-10 md:mb-14">
-            <Link to="/#servicios" className="hover:text-accent-lime transition-colors">Servicios</Link>
-            <span className="mx-2">/</span>
-            <span className="text-white">{service.title}</span>
+      <div ref={rootRef} className="cr-root">
+        <style>{REACH_CSS}</style>
+
+        <div className="cr-navwrap">
+          <nav className="cr-nav" aria-label="Principal">
+            <Link className="cr-logo" to="/" aria-label="LIMEN, inicio">
+              <img src="/images/limen-wordmark.png" alt="LIMEN" width="640" height="181" />
+            </Link>
+            <div className="cr-links">
+              <Link to="/#servicios"><Roll>← Todos los servicios</Roll></Link>
+            </div>
+            <a className="cr-btn" href={waHref} {...ext} onClick={onWhatsapp('nav')}>
+              <Roll>Consultar por WhatsApp</Roll>
+            </a>
           </nav>
-          <div className="grid lg:grid-cols-[1.3fr_1fr] gap-12 lg:gap-16 items-end">
-            <div>
-              <Eyebrow>Implementación estratégica · {number}</Eyebrow>
-              <h1 className="text-5xl md:text-7xl lg:text-8xl font-bold uppercase leading-none text-white mb-6">
-                {service.title}
-              </h1>
-              <p className="text-lg md:text-2xl text-gray-300 max-w-xl mb-10">{service.headline}</p>
-              <div className="flex flex-col sm:flex-row gap-4">
-                <a
-                  href={waHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={onWhatsapp}
-                  className="inline-flex items-center justify-center gap-3 bg-accent-lime hover:bg-accent-lime/90 text-black font-semibold px-8 py-4 text-lg rounded-full"
-                >
-                  <MessageCircle className="w-5 h-5" /> Consultar por WhatsApp
-                </a>
-                <a
-                  href="#incluye"
-                  className="inline-flex items-center justify-center border border-white/20 hover:border-white/50 text-white px-8 py-4 text-lg rounded-full transition-colors"
-                >
-                  Qué incluye
-                </a>
-              </div>
-            </div>
-            <div className="bg-white/[0.03] border border-white/10 rounded-2xl p-7 md:p-8 space-y-6">
-              <div>
-                <p className="text-xs tracking-[0.15em] text-gray-500 uppercase mb-2">Ideal para</p>
-                <p className="text-lg text-white">{service.ideal}</p>
-              </div>
-              <div className="h-px bg-white/10" />
-              <div>
-                <p className="text-xs tracking-[0.15em] text-gray-500 uppercase mb-3">Abarca</p>
-                <div className="flex flex-wrap gap-2">
-                  {service.tags.map((tag) => (
-                    <span key={tag} className="px-3 py-1.5 rounded-full bg-white/[0.06] text-sm text-gray-200">{tag}</span>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </div>
         </div>
-      </section>
 
-      {/* Problemas */}
-      <section className="bg-[#0F1010] border-y border-white/10 py-20 md:py-24">
-        <div className="container mx-auto px-6">
-          <h2 className="text-3xl md:text-5xl font-bold uppercase text-white mb-10">¿Te pasa esto?</h2>
-          <div className="grid md:grid-cols-3 gap-5">
-            {service.problems.map((p) => (
-              <div key={p} className="border border-white/10 rounded-2xl p-7 text-lg md:text-xl text-gray-200">{p}</div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Qué incluye */}
-      <SectionAnimator>
-        <section id="incluye" className="py-24 md:py-32 scroll-mt-24">
-          <div className="container mx-auto px-6">
-            <Eyebrow>Qué incluye</Eyebrow>
-            <h2 className="text-3xl md:text-5xl font-bold uppercase text-white mb-12">Todo lo que necesitás</h2>
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
-              {service.includes.map((item) => (
-                <div key={item.t} className="bg-white/[0.03] border border-white/10 rounded-2xl p-7">
-                  <span className="w-11 h-11 rounded-xl bg-accent-lime/10 flex items-center justify-center mb-5">
-                    <Check className="w-5 h-5 text-accent-lime" />
+        {/* Hero */}
+        <section className="cr-hero sp-hero">
+          <div className="cr-hero-card">
+            <Glitch className="cr-glitch" opts={{ accent: true, intensity: 0.62, clearCenter: 0.9, clearWidth: 0.3 }} />
+            <span className="cr-hero-shade sp-shade" />
+            <div className="sp-hero-copy">
+              <nav className="sp-crumb cr-in-word" aria-label="Ruta" style={{ animationDelay: '.15s' }}>
+                <Link to="/#servicios">Servicios</Link>
+                <span>/</span>
+                <span>{service.title}</span>
+              </nav>
+              <span className="cr-eyebrow cr-in-word" style={{ animationDelay: '.25s' }}>
+                Implementación estratégica · {number}
+              </span>
+              <h1 className="lm-glitch" data-text={service.title}>
+                {service.title.split(' ').map((w, i) => (
+                  <span key={w + i} className="cr-in-word" style={{ animationDelay: 0.35 + i * 0.08 + 's' }}>
+                    {w}{' '}
                   </span>
-                  <h3 className="text-xl text-white mb-2" style={{ fontWeight: 600 }}>{item.t}</h3>
-                  <p className="text-base text-gray-400">{item.d}</p>
-                </div>
-              ))}
+                ))}
+              </h1>
+              <p className="sp-headline cr-in-word" style={{ animationDelay: '.7s' }}>{service.headline}</p>
+              <div className="cr-hero-ctas sp-ctas cr-in-word" style={{ animationDelay: '.85s' }}>
+                <a className="cr-btn cr-btn-lg" href={waHref} {...ext} onClick={onWhatsapp('hero')}>
+                  <Roll>Consultar por WhatsApp →</Roll>
+                </a>
+                <a className="cr-btn cr-btn-ghost cr-btn-lg" href="#incluye" onClick={toIncluye}>
+                  <Roll>Qué incluye</Roll>
+                </a>
+              </div>
+            </div>
+            <div className="sp-hero-foot">
+              <div>
+                <span className="sp-label">Ideal para</span>
+                <p>{service.ideal}</p>
+              </div>
+              <div className="sp-tags">
+                {service.tags.map((t) => (
+                  <span key={t}>{t}</span>
+                ))}
+              </div>
             </div>
           </div>
         </section>
-      </SectionAnimator>
 
-      {/* Proceso */}
-      <section className="bg-[#0F1010] border-y border-white/10 py-24 md:py-32">
-        <div className="container mx-auto px-6">
-          <Eyebrow>Cómo trabajamos</Eyebrow>
-          <h2 className="text-3xl md:text-5xl font-bold uppercase text-white mb-12">Paso a paso</h2>
-          <ol className="grid sm:grid-cols-2 lg:grid-cols-4 gap-8">
-            {service.steps.map((step, i) => (
-              <li key={step.t} className="border-t-2 border-accent-lime pt-6">
-                <p className="text-4xl font-bold text-accent-lime mb-3">{String(i + 1).padStart(2, '0')}</p>
-                <h3 className="text-xl text-white mb-2" style={{ fontWeight: 600 }}>{step.t}</h3>
-                <p className="text-base text-gray-400">{step.d}</p>
+        {/* ¿Te pasa esto? */}
+        <section className="sp-probs cr-dots">
+          <div className="sp-pstage">
+            <h2 className="cr-eyebrow">¿Te pasa esto?</h2>
+            <ol className="sp-plist">
+              {service.problems.map((p, i) => (
+                <li key={p} className="sp-prob">
+                  <span className="sp-pn">{String(i + 1).padStart(2, '0')}</span>
+                  <span className="sp-ptext">{p}</span>
+                </li>
+              ))}
+            </ol>
+            <p className="sp-pfoot">
+              Si te identificaste con alguna, <em>{service.title}</em> es para vos.
+            </p>
+          </div>
+        </section>
+
+        {/* Qué incluye */}
+        <section className="cr-services sp-includes" id="incluye">
+          <header className="cr-head">
+            <span className="cr-eyebrow">Qué incluye</span>
+            <h2 className="cr-h2 cr-h2-lg">Todo lo que <em>necesitás</em></h2>
+          </header>
+          <div className="cr-rows">
+            {service.includes.map((it, i) => (
+              <article key={it.t} className="cr-row sp-row">
+                <div className="cr-row-title">
+                  <span>({String(i + 1).padStart(2, '0')})</span>
+                  <h3>{it.t}</h3>
+                </div>
+                <p className="sp-rdesc">{it.d}</p>
+                <div className="cr-row-img sp-rimg">
+                  <img src={art[i]} alt="" />
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        {/* Paso a paso */}
+        <section className="cr-wall">
+          <header className="cr-head">
+            <span className="cr-eyebrow">Cómo trabajamos</span>
+            <h2 className="cr-h2 cr-h2-lg">Paso a <em>paso</em></h2>
+          </header>
+          <ol className="cr-steps sp-steps">
+            {service.steps.map((s, i) => (
+              <li key={s.t} className={'cr-step' + (i === 0 ? ' cr-step-on' : '')}>
+                <span className="cr-step-n">{String(i + 1).padStart(2, '0')}</span>
+                <h3>{s.t}</h3>
+                <p>{s.d}</p>
               </li>
             ))}
           </ol>
-        </div>
-      </section>
+        </section>
 
-      {/* Preguntas frecuentes */}
-      <section className="py-24 md:py-32">
-        <div className="container mx-auto px-6 grid lg:grid-cols-[1fr_1.6fr] gap-10 lg:gap-16">
-          <div>
-            <Eyebrow>Preguntas frecuentes</Eyebrow>
-            <h2 className="text-3xl md:text-5xl font-bold uppercase text-white">Lo que suelen preguntarnos</h2>
+        {/* Preguntas frecuentes */}
+        <section className="sp-faq">
+          <div className="sp-faq-grid">
+            <div>
+              <span className="cr-eyebrow">Preguntas frecuentes</span>
+              <h2 className="cr-h2 sp-faq-title">Lo que suelen <em>preguntarnos</em></h2>
+            </div>
+            <div>
+              {service.faqs.map((f, i) => {
+                const open = openFaq === i;
+                return (
+                  <div key={f.q} className={'sp-qa' + (open ? ' sp-open' : '')}>
+                    <button type="button" aria-expanded={open} onClick={() => setOpenFaq(open ? null : i)}>
+                      <span>{f.q}</span>
+                      <i aria-hidden="true">+</i>
+                    </button>
+                    <div className="sp-a">
+                      <div>
+                        <p>{f.a}</p>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
           </div>
-          <div>
-            {service.faqs.map((item, i) => (
-              <FaqItem key={item.q} item={item} open={openFaq === i} onToggle={() => setOpenFaq(openFaq === i ? null : i)} />
-            ))}
-          </div>
-        </div>
-      </section>
+        </section>
 
-      {/* CTA */}
-      <section className="bg-accent-lime text-black">
-        <div className="container mx-auto px-6 py-20 md:py-24 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
-          <div>
-            <h2 className="text-4xl md:text-6xl font-bold uppercase leading-tight mb-3">Hablemos de tu marca</h2>
-            <p className="text-lg md:text-xl text-black/70">Contanos qué necesitás y armamos el camino juntos.</p>
-          </div>
-          <a
-            href={waHref}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={onWhatsapp}
-            className="inline-flex items-center justify-center gap-3 bg-[#0C0D0D] text-white font-semibold px-8 py-5 text-lg rounded-full shrink-0 hover:bg-black transition-colors"
-          >
-            <MessageCircle className="w-5 h-5 text-accent-lime" /> Escribinos por WhatsApp
-          </a>
-        </div>
-      </section>
-
-      {/* Otros servicios */}
-      <section className="py-16 md:py-20">
-        <div className="container mx-auto px-6">
-          <p className="text-xs md:text-sm tracking-[0.2em] text-gray-500 uppercase mb-6">Otros servicios</p>
-          <div className="flex flex-wrap gap-3">
+        {/* Otros servicios */}
+        <section className="sp-others">
+          <span className="cr-eyebrow">Otros servicios</span>
+          <div className="sp-olist">
             {others.map((s) => (
-              <Link
-                key={s.slug}
-                to={`/servicios/${s.slug}`}
-                className="group inline-flex items-center gap-2 px-5 py-3 border border-white/15 rounded-full text-white hover:border-accent-lime hover:text-accent-lime transition-colors"
-              >
-                {s.title}
-                <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+              <Link key={s.slug} to={`/servicios/${s.slug}`}>
+                <Roll>{s.title} →</Roll>
               </Link>
             ))}
           </div>
-        </div>
-      </section>
+        </section>
+
+        <ReachClosing
+          kicker="Contanos qué necesitás y armamos el camino juntos."
+          title={<>Hablemos de <em>tu marca</em></>}
+          ctaLabel="Escribinos por WhatsApp →"
+          waMessage={`Hola LIMEN, me interesa el servicio de ${service.title}.`}
+          source={`servicio_${service.slug}_cta`}
+        />
+      </div>
     </>
   );
 };
