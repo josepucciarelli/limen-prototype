@@ -279,7 +279,8 @@ export const REACH_CSS =
   ".cr-in .cr-person{transform:rotate(-4deg) translateY(0);opacity:1}" +
   ".cr-in .cr-person+.cr-person{transform:rotate(3deg) translateY(-6px)}" +
   ".cr-avatar{width:42%;aspect-ratio:1;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#0C0D0D;box-shadow:0 0 0 6px rgba(219,254,1,.16);border:1px solid rgba(219,254,1,.4)}" +
-  ".cr-avatar img{width:62%;height:auto}" +
+  ".cr-avatar img{width:52%;height:auto}" +
+  ".cr-avatar-k img{filter:brightness(0)}" +
   ".cr-avatar-k{background:var(--lime);font-weight:700;font-size:clamp(34px,3.6vw,48px);color:#0C0D0D}" +
   ".cr-person h3{margin-top:16px;font-weight:600;font-size:clamp(24px,2.3vw,34px);line-height:1;letter-spacing:-.01em;text-transform:uppercase;color:#fff}" +
   ".cr-person p{margin-top:10px;font-size:13px;opacity:.6}" +

@@ -245,9 +245,6 @@ const Home = () => {
                 Estrategia, creatividad y performance para escalar con <span className="cr-lime">dirección.</span>
               </p>
               <div className="cr-hero-ctas cr-in-word" style={{ animationDelay: '1.2s' }}>
-                <a className="cr-btn cr-btn-lg" href={whatsappLink()} {...ext} onClick={() => trackWhatsappClick('hero_home')}>
-                  <Roll>Agendá tu diagnóstico estratégico →</Roll>
-                </a>
                 <a className="cr-btn cr-btn-ghost cr-btn-lg" href="/#servicios" onClick={go('servicios')}>
                   <Roll>Ver servicios</Roll>
                 </a>
@@ -255,10 +252,7 @@ const Home = () => {
             </div>
             <div className="cr-hero-foot">
               <span>{clock ? clock + ' · Asunción' : ' '}</span>
-              <span className="cr-explore" aria-hidden="true">
-                <span>Scroll para explorar</span>
-                <span>Scroll para explorar</span>
-              </span>
+              
               <span>ASU, PY</span>
             </div>
           </div>
@@ -422,7 +416,7 @@ const Home = () => {
           <div className="cr-cgrid">
             <div className="cr-people">
               <div className="cr-person">
-                <span className="cr-avatar"><img src="/images/limen-wordmark.png" alt="" /></span>
+                <span className="cr-avatar"><img src="/images/limen-isologo.png" alt="" /></span>
                 <h3>Creative<br />network</h3>
                 <p>Estrategia, creatividad y performance</p>
                 <div className="cr-plinks">
@@ -431,7 +425,7 @@ const Home = () => {
                 </div>
               </div>
               <div className="cr-person">
-                <span className="cr-avatar cr-avatar-k">L.</span>
+                <span className="cr-avatar cr-avatar-k"><img src="/images/limen-isologo.png" alt="" /></span>
                 <h3>Agendá tu<br />diagnóstico</h3>
                 <p>Respondemos por WhatsApp</p>
                 <div className="cr-plinks">
