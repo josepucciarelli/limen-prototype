@@ -122,12 +122,12 @@ const Home = () => {
       }
       if (manifesto) {
         const r = manifesto.getBoundingClientRect();
-        const rev = reduced ? 1 : clamp((vh * 0.25 - r.top) / (r.height - vh * 0.6));
+        const rev = reduced ? 1 : clamp((vh * 0.6 - r.top) / (r.height - vh * 0.3));
         wordEls.forEach((w, i) => (w.style.opacity = String(0.22 + 0.78 * wordLevel(i, wordEls.length, rev))));
       }
       if (journey) {
         const r = journey.getBoundingClientRect();
-        const f = journeyFrame(-r.top / (r.height - vh), vw, vh, reduced);
+        const f = journeyFrame((vh * 0.35 - r.top) / (r.height - vh * 0.65), vw, vh, reduced);
         if (jtitle) jtitle.style.opacity = String(f.titleO);
         f.panels.forEach((q, i) => {
           const el = panels[i];
@@ -146,7 +146,7 @@ const Home = () => {
       }
       if (feat && ftitle && fcar) {
         const r = feat.getBoundingClientRect();
-        const f = featuredFrame(-r.top / (r.height - vh), vw < 760 ? 1.15 : 2.1, reduced);
+        const f = featuredFrame((vh * 0.35 - r.top) / (r.height - vh * 0.65), vw < 760 ? 1.15 : 2.1, reduced);
         ftitle.style.transform = 'translateY(' + f.lift * (vh * 0.5 - 130) + 'px) scale(' + f.scale + ')';
         fcar.style.transform = 'translateY(' + f.carY * vh * 0.6 + 'px)';
         fcar.style.opacity = String(f.carO);

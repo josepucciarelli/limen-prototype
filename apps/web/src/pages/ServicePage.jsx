@@ -100,7 +100,7 @@ const ServiceView = ({ service }) => {
       }
       if (probs) {
         const r = probs.getBoundingClientRect();
-        const p = reduced ? 1 : clamp((vh * 0.3 - r.top) / (r.height - vh * 0.8));
+        const p = reduced ? 1 : clamp((vh * 0.65 - r.top) / (r.height - vh * 0.35));
         lines.forEach((l, i) => {
           const lit = clamp(p * (lines.length + 0.6) - i);
           l.style.opacity = String(0.16 + 0.84 * lit);

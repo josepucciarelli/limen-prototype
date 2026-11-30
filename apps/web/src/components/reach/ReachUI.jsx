@@ -29,10 +29,10 @@ export function journeyFrame(p, w, h, reduced = false) {
   const cw = phone ? Math.min(w * 0.46, 210) : (F - 2 * g) / 3
   const ch = phone ? cw * 1.41 : Hs
   const fan = phone ? w * 0.27 : cw * 0.98
-  const split = reduced ? 1 : easeInOut(seg(p, 0.26, 0.4))
-  const tilt = reduced ? 1 : easeInOut(seg(p, 0.6, 0.76))
+  const split = reduced ? 1 : easeInOut(seg(p, 0.06, 0.22))
+  const tilt = reduced ? 1 : easeInOut(seg(p, 0.5, 0.66))
   const panels = [0, 1, 2].map((i) => {
-    const flip = reduced ? 1 : easeInOut(seg(p, 0.43 + i * 0.03, 0.62 + i * 0.03))
+    const flip = reduced ? 1 : easeInOut(seg(p, 0.24 + i * 0.04, 0.46 + i * 0.04))
     const gap = g * split
     const pw = (F - 2 * gap) / 3
     const pwF = mix(pw, cw, flip)
@@ -43,13 +43,13 @@ export function journeyFrame(p, w, h, reduced = false) {
     const y = [26, 0, 12][i] * tilt * (phone ? 0.6 : 1)
     return { x, y, w: pwF, h: phF, ry: 180 * flip, rz, cut: split, bgX: -(i * (F / 3) + (F / 3 - pwF) / 2) }
   })
-  return { F, H0, panels, titleO: reduced ? 1 : mix(0.3, 1, seg(p, 0.2, 0.4)) }
+  return { F, H0, panels, titleO: reduced ? 1 : mix(0.3, 1, seg(p, 0, 0.14)) }
 }
 
 export function featuredFrame(p, big, reduced = false) {
-  const t = reduced ? 1 : easeInOut(seg(p, 0.46, 0.84))
-  const c = reduced ? 1 : easeOut(seg(p, 0.6, 0.94))
-  return { scale: mix(big, 1, t), lift: 1 - t, carY: 1 - c, carO: c, subO: reduced ? 1 : seg(p, 0.8, 0.94) }
+  const t = reduced ? 1 : easeInOut(seg(p, 0.1, 0.5))
+  const c = reduced ? 1 : easeOut(seg(p, 0.3, 0.68))
+  return { scale: mix(big, 1, t), lift: 1 - t, carY: 1 - c, carO: c, subO: reduced ? 1 : seg(p, 0.5, 0.68) }
 }
 // #endregion
 
@@ -192,7 +192,7 @@ export const REACH_CSS =
   ".lm-glitch:before{color:#fff;animation:lm-g1 5.5s steps(1) 2s infinite}" +
   ".lm-glitch:after{color:#7fa000;animation:lm-g2 5.5s steps(1) 2s infinite}" +
   // manifesto
-  ".cr-manifesto{position:relative;height:240vh}" +
+  ".cr-manifesto{position:relative;height:170vh}" +
   ".cr-mstage{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;padding:clamp(100px,14vh,130px) 24px 56px}" +
   ".cr-mtext{max-width:1080px;margin:auto;text-align:center;font-size:clamp(28px,3.8vw,56px);line-height:1.12;letter-spacing:-.02em;color:var(--ink)}" +
   ".cr-word{opacity:.22;transition:opacity .25s linear}" +
@@ -204,7 +204,7 @@ export const REACH_CSS =
   ".cr-mset{display:flex;align-items:center;gap:80px;padding-right:80px}" +
   ".cr-mlogo{width:150px;height:40px;object-fit:contain;opacity:.75}" +
   // journey
-  ".cr-journey{position:relative;height:340vh}" +
+  ".cr-journey{position:relative;height:230vh}" +
   ".cr-jstage{position:sticky;top:0;height:100vh;overflow:hidden;perspective:1600px}" +
   ".cr-h2{font-weight:600;letter-spacing:-.02em;line-height:1.02;color:var(--ink);text-align:center;text-transform:uppercase}" +
   ".cr-jtitle{position:absolute;left:0;right:0;top:clamp(84px,12vh,112px);font-size:clamp(28px,3vw,46px);padding:0 20px}" +
@@ -240,7 +240,7 @@ export const REACH_CSS =
   ".cr-row-go{position:absolute;right:12px;bottom:10px;padding:6px 12px;border-radius:999px;background:rgba(12,13,13,.82);font-size:12.5px;color:var(--lime);opacity:0;transform:translateY(6px);transition:opacity .4s,transform .4s " + EASE + "}" +
   ".cr-vision{display:flex;width:max-content;margin:52px auto 0}" +
   // featured / clientes
-  ".cr-feat{position:relative;height:300vh}" +
+  ".cr-feat{position:relative;height:200vh}" +
   ".cr-fstage{position:sticky;top:0;height:100vh;overflow:hidden}" +
   ".cr-fhead{position:absolute;left:0;right:0;top:96px;text-align:center;z-index:2;pointer-events:none}" +
   ".cr-ftitle{display:inline-block;font-weight:600;font-size:clamp(36px,4vw,58px);line-height:1;letter-spacing:-.02em;text-transform:uppercase;transform-origin:50% 50%;will-change:transform}" +
@@ -371,7 +371,7 @@ export const REACH_CSS =
   ".sp-tags{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}" +
   ".sp-tags span{font-size:13px;padding:7px 13px;border-radius:999px;border:1px solid rgba(219,254,1,.3);color:var(--lime);background:rgba(12,13,13,.6)}" +
   // problemas
-  ".sp-probs{position:relative;height:200vh}" +
+  ".sp-probs{position:relative;height:150vh}" +
   ".sp-pstage{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;justify-content:center;max-width:1180px;margin:0 auto;padding:90px 24px 40px}" +
   ".sp-plist{list-style:none;display:flex;flex-direction:column;gap:clamp(18px,3vh,34px)}" +
   ".sp-prob{display:grid;grid-template-columns:80px 1fr;align-items:baseline;gap:20px;padding-bottom:clamp(18px,3vh,34px);border-bottom:1px solid var(--line);opacity:.16;transition:opacity .2s linear}" +
