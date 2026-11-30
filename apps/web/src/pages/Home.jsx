@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { services } from '@/data/services';
 import { whatsappLink, trackWhatsappClick } from '@/lib/whatsapp';
 import ReachClosing from '@/components/reach/ReachClosing';
+import ServiceArt, { SA_CSS } from '@/components/reach/ServiceArt';
 import {
   REACH_CSS, Roll, Glitch, Odometer, pixelArt,
   clamp, seg, easeOut, mix, wordLevel, loopOffset, countAt, journeyFrame, featuredFrame,
@@ -72,7 +73,6 @@ const Home = () => {
   const art = React.useMemo(
     () => ({
       dune: pixelArt(7, 180, 86, 0.025, 1),
-      svc: SERVICES.map((_, i) => pixelArt(101 + i * 17, 96, 54, 0.09)),
       work: CLIENTS.map((_, i) => pixelArt(501 + i * 31, 116, 66, 0.05, 0.8)),
     }),
     []
@@ -205,7 +205,7 @@ const Home = () => {
       </Helmet>
 
       <div ref={rootRef} className="cr-root">
-        <style>{REACH_CSS}</style>
+        <style>{REACH_CSS + SA_CSS}</style>
 
         <div className="cr-navwrap">
           <nav className="cr-nav" aria-label="Principal">
@@ -350,7 +350,7 @@ const Home = () => {
                   ))}
                 </ul>
                 <div className="cr-row-img">
-                  <img src={art.svc[i]} alt="" />
+                  <ServiceArt slug={s.slug} />
                   <span className="cr-row-go">Ver servicio →</span>
                 </div>
               </Link>
