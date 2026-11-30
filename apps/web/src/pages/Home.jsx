@@ -73,7 +73,6 @@ const Home = () => {
   const art = React.useMemo(
     () => ({
       dune: pixelArt(7, 180, 86, 0.025, 1),
-      work: CLIENTS.map((_, i) => pixelArt(501 + i * 31, 116, 66, 0.05, 0.8)),
     }),
     []
   );
@@ -381,7 +380,7 @@ const Home = () => {
                       onClick={() => d !== 0 && setWork((((work + d) % nW) + nW) % nW)}
                     >
                       <div className="cr-work-img">
-                        <img className="cr-work-art" src={art.work[i]} alt="" />
+                        <span className="cr-work-glow" aria-hidden="true" />
                         <img className="cr-work-logo" src={w.logo} alt={w.name} loading="lazy" />
                       </div>
                       <h3>{w.name}</h3>

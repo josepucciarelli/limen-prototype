@@ -250,9 +250,11 @@ export const REACH_CSS =
   ".cr-work{position:absolute;left:0;top:0;width:100%;cursor:pointer;transform:translateX(calc(var(--d) * 88%)) scale(.6);transform-origin:50% 28%;opacity:.38;transition:transform .8s " + EASE + ",opacity .8s " + EASE + "}" +
   ".cr-work[data-d=c]{position:relative;transform:none;opacity:1;cursor:default}" +
   ".cr-work[data-d=far]{opacity:0;pointer-events:none}" +
-  ".cr-work-img{position:relative;border-radius:8px;overflow:hidden;aspect-ratio:580/330;background:#0C0D0D;border:1px solid rgba(255,255,255,.07)}" +
-  ".cr-work-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;image-rendering:pixelated;opacity:.7;transition:transform .9s " + EASE + "}" +
-  ".cr-work-logo{position:absolute;left:50%;top:50%;width:46%;height:46%;object-fit:contain;transform:translate(-50%,-50%);filter:drop-shadow(0 6px 24px rgba(0,0,0,.8))}" +
+  ".cr-work-img{position:relative;border-radius:8px;overflow:hidden;aspect-ratio:580/330;background:radial-gradient(rgba(255,255,255,.06) 1px,transparent 1.2px) 0 0/18px 18px,linear-gradient(160deg,#171818,#0f1010);border:1px solid rgba(255,255,255,.08);transition:border-color .5s}" +
+  // halo lima detrás del logo, como un foco; respira despacio
+  ".cr-work-glow{position:absolute;left:50%;top:50%;width:70%;height:120%;transform:translate(-50%,-50%);background:radial-gradient(closest-side,rgba(219,254,1,.16),rgba(219,254,1,.05) 55%,transparent);animation:cr-glow 6s ease-in-out infinite alternate;pointer-events:none}" +
+  ".cr-work[data-d=s] .cr-work-glow{opacity:.4}" +
+  ".cr-work-logo{position:absolute;left:50%;top:50%;width:46%;height:42%;object-fit:contain;transform:translate(-50%,-50%);transition:transform .6s " + EASE + "}" +
   ".cr-work h3{margin-top:16px;font-size:clamp(16px,1.4vw,21px);font-weight:600}" +
   ".cr-tags{display:flex;gap:6px;margin-top:12px}" +
   ".cr-tags span{font-size:12px;padding:5px 11px;border:1px solid rgba(219,254,1,.3);border-radius:999px;color:var(--lime)}" +
@@ -312,7 +314,8 @@ export const REACH_CSS =
   ".cr-row:hover .cr-row-img img{transform:scale(1.06)}" +
   ".cr-row:hover h3{color:var(--lime)}" +
   ".cr-row:hover .cr-row-go{opacity:1;transform:none}" +
-  ".cr-work[data-d=c]:hover .cr-work-art{transform:scale(1.05)}" +
+  ".cr-work[data-d=c]:hover .cr-work-img{border-color:rgba(219,254,1,.35)}" +
+  ".cr-work[data-d=c]:hover .cr-work-logo{animation:cr-logo-glitch .5s steps(1) 1}" +
   ".cr-work[data-d=s]:hover{opacity:.6}" +
   ".cr-arrow:hover{background:var(--lime);color:#0C0D0D;transform:scale(1.08)}" +
   ".cr-step:hover{transform:translateY(-4px);border-color:rgba(219,254,1,.5)}" +
@@ -324,6 +327,8 @@ export const REACH_CSS =
   "@keyframes cr-explore{0%,40%{transform:none}55%,100%{transform:translateY(-110%)}}" +
   "@keyframes cr-explore2{0%,40%{transform:translateY(110%)}55%,100%{transform:none}}" +
   "@keyframes cr-marq{to{transform:translateX(-50%)}}" +
+  "@keyframes cr-glow{from{opacity:.65;transform:translate(-50%,-50%) scale(.92)}to{opacity:1;transform:translate(-50%,-50%) scale(1.06)}}" +
+  "@keyframes cr-logo-glitch{0%{transform:translate(-50%,-50%)}15%{transform:translate(calc(-50% - 6px),-50%);filter:drop-shadow(4px 0 0 rgba(219,254,1,.8))}30%{transform:translate(calc(-50% + 5px),-50%);filter:drop-shadow(-4px 0 0 rgba(219,254,1,.8));clip-path:inset(10% 0 40% 0)}45%{transform:translate(-50%,-50%);clip-path:inset(55% 0 5% 0)}60%{transform:translate(calc(-50% - 3px),-50%);filter:none;clip-path:none}100%{transform:translate(-50%,-50%)}}" +
   "@keyframes lm-g1{0%,86%,100%{opacity:0;transform:none;clip-path:none}87%{opacity:.9;transform:translate(-4px,0);clip-path:inset(12% 0 58% 0)}89%{opacity:.9;transform:translate(5px,0);clip-path:inset(62% 0 8% 0)}91%{opacity:.9;transform:translate(-2px,0);clip-path:inset(38% 0 40% 0)}93%{opacity:0}}" +
   "@keyframes lm-g2{0%,86%,100%{opacity:0;transform:none;clip-path:none}88%{opacity:.85;transform:translate(4px,0);clip-path:inset(48% 0 22% 0)}90%{opacity:.85;transform:translate(-5px,0);clip-path:inset(6% 0 70% 0)}92%{opacity:0}}" +
   "@media (max-width:860px){" +
